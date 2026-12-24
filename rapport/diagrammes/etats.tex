@@ -1,0 +1,12 @@
+\begin{tikzpicture}[etat/.style={boite,minimum width=2.5cm,rounded corners=6pt}]
+\fill[principal] (-2.4,0) circle (2pt) coordinate (d);
+\node[etat] (p) at (0,0) {PLANIFIE};
+\node[etat] (e) at (5.4,0) {EN\_COURS};
+\node[etat] (t) at (10.8,0) {TERMINE};
+\node[etat] (a) at (2.7,-2.1) {ANNULE};
+\draw[fleche] (d) -- (p);
+\draw[fleche] (p) -- node[above,font=\scriptsize]{demarrer()} node[below,font=\scriptsize]{[encadrant affecté]} (e);
+\draw[fleche] (e) -- node[above,font=\scriptsize]{terminer()} node[below,font=\scriptsize]{[étapes validées]} (t);
+\draw[fleche] (p.south) |- node[near start,left,font=\scriptsize]{annuler()} (a.west);
+\draw[fleche] (e.south) |- node[near start,right,font=\scriptsize]{annuler()} (a.east);
+\end{tikzpicture}

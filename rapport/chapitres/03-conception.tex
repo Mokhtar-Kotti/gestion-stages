@@ -1,0 +1,54 @@
+\chapter{Conception UML}
+\section{Diagramme de paquetages}
+\begin{figure}[H]
+\centering\input{diagrammes/paquetages}
+\caption{Paquetages sous \texttt{tn.iit.stages} (pointillés : parties des étudiants 1 et 2)}\label{fig:paquetages}
+\end{figure}
+La figure~\ref{fig:paquetages} représente les dépendances entre paquetages. Elles descendent toutes vers \texttt{model}, sans cycle. Ce découpage par couche reprend celui des ateliers et permet à chaque étudiant de travailler dans ses propres paquetages, ce qui limite les conflits Git. Pour garder le schéma lisible, le lien de \texttt{controller} et de \texttt{config} vers \texttt{model} n'est pas tracé.
+
+\section{Diagramme de classes : domaine}
+\begin{figure}[H]
+\centering\resizebox{\textwidth}{!}{\input{diagrammes/domaine}}
+\caption{Classes du domaine}\label{fig:domaine}
+\end{figure}
+\texttt{Stage} est au centre du modèle (figure~\ref{fig:domaine}) : il relie un étudiant, une entreprise et, une fois l'affectation faite, un encadrant.
+\begin{itemize}
+\item \textbf{Héritage.} \texttt{Personne} factorise le nom, le prénom et l'email. C'est une \texttt{@MappedSuperclass}, car aucune requête ne porte sur toutes les personnes à la fois ; chaque classe fille a donc sa propre table, sans jointure.
+\item \textbf{Composition.} Une étape, une réunion, une observation, un avancement ou un livrable n'existe pas sans son stage. La suppression d'un stage entraîne donc celle de son suivi.
+\item \textbf{Associations simples.} L'étudiant, l'entreprise et l'encadrant existent indépendamment du stage et ne sont jamais supprimés avec lui.
+\end{itemize}
+
+\section{Diagramme d'états d'un stage}
+\begin{figure}[H]
+\centering\input{diagrammes/etats}
+\caption{Cycle de vie d'un stage}\label{fig:etats}
+\end{figure}
+La figure~\ref{fig:etats} complète le diagramme de classes. Les conditions entre crochets sont vérifiées par \texttt{StageService}. Le statut ne se modifie jamais directement depuis un formulaire : il faut passer par ces opérations, ce qui interdit les états incohérents.
+
+\section{Diagramme de classes : couche métier}
+\begin{figure}[H]
+\centering\resizebox{0.95\textwidth}{!}{\input{diagrammes/services}}
+\caption{Services et dépendances principales}\label{fig:services}
+\end{figure}
+Les services suivent les acteurs (figure~\ref{fig:services}) : \texttt{StageService} et les trois services de gestion répondent à l'administrateur, \texttt{SuiviEncadrantService} à l'enseignant et \texttt{SuiviEtudiantService} à l'étudiant. Les deux services de suivi passent par \texttt{StageService} pour charger un stage, puis vérifient que l'utilisateur y est bien rattaché.
+
+\section{Diagramme de classes : couche persistance}
+\begin{figure}[H]
+\centering\resizebox{0.95\textwidth}{!}{\input{diagrammes/repositories}}
+\caption{Repositories Spring Data JPA (regroupés par rôle)}\label{fig:repositories}
+\end{figure}
+Chaque entité possède son repository (figure~\ref{fig:repositories}). Spring Data génère l'implémentation à partir du nom des méthodes. La seule requête JPQL écrite à la main est \texttt{compterParStatut()}, qui regroupe les stages par statut en une seule requête.
+
+\section{Diagramme de classes : couche présentation}
+\acompleter{étudiants 1 et 2}{Diagramme de classes des contrôleurs MVC (étudiant 1), puis des contrôleurs REST et des DTO (étudiant 2), chacun suivi d'un commentaire.}
+
+\section{Diagramme de déploiement}
+\begin{figure}[H]
+\centering\resizebox{0.95\textwidth}{!}{\input{diagrammes/deploiement}}
+\caption{Déploiement avec Docker Compose}\label{fig:deploiement}
+\end{figure}
+La figure~\ref{fig:deploiement} montre que seul le port 8080 est publié. MySQL reste accessible uniquement depuis le réseau interne de Compose. Les données sont placées dans un volume et survivent à la suppression des conteneurs.
+
+\section{Diagrammes de séquence}
+\acompleter{étudiant 1}{Scénario SSR. Proposition : l'administrateur affecte un encadrant depuis un formulaire (navigateur, contrôleur MVC, \texttt{StageService.affecterEncadrant()}, repository, redirection, page Thymeleaf).}
+\acompleter{étudiant 2}{Scénario CSR. Proposition : l'étudiant déclare un avancement (client CSR, appel HTTP POST, contrôleur REST, \texttt{SuiviEtudiantService.declarerAvancement()}, repository, réponse JSON).}

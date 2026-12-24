@@ -1,0 +1,47 @@
+\chapter{Introduction et cahier des charges}
+\section{Contexte}
+Un établissement universitaire suit chaque année les stages de ses étudiants. Il doit savoir qui est en stage, dans quelle entreprise, avec quel encadrant et à quel stade. L'application réunit ces informations et donne à chaque acteur les opérations qui le concernent.
+
+\section{Objectifs}
+\begin{itemize}
+\item Centraliser les étudiants, les enseignants, les entreprises et les stages.
+\item Suivre la progression de chaque stage : étapes, réunions, observations, avancement et livrables.
+\item Proposer deux interfaces au-dessus d'un même cœur métier : une interface rendue par le serveur (SSR) et une interface rendue par le navigateur (CSR).
+\item Livrer une application déployable avec Docker Compose.
+\end{itemize}
+
+\section{Acteurs et exigences fonctionnelles}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}Y@{}}
+\toprule
+\textbf{Acteur} & \textbf{Besoins}\\\midrule
+Administrateur pédagogique & Gérer les étudiants, les enseignants et les entreprises. Affecter un enseignant à un étudiant. Consulter les stages et leurs statistiques.\\\addlinespace
+Enseignant encadrant & Consulter les étudiants affectés. Gérer les réunions. Ajouter des observations et des recommandations. Valider les étapes de progression.\\\addlinespace
+Étudiant stagiaire & Consulter son stage et les observations de l'encadrant. Déclarer l'avancement. Déposer les liens vers les livrables.\\
+\bottomrule
+\end{tabularx}
+\caption{Acteurs et besoins fonctionnels}
+\end{table}
+
+\section{Règles de gestion}
+Le sujet laisse ces règles ouvertes. Nous avons retenu les suivantes ; elles sont appliquées par la couche service, donc identiques pour les deux interfaces.
+\begin{enumerate}
+\item La date de fin d'un stage est postérieure à sa date de début.
+\item Un étudiant a au plus un stage planifié ou en cours.
+\item Un stage ne démarre que si un encadrant lui est affecté.
+\item Un stage ne se termine que si toutes ses étapes sont validées.
+\item Un stage terminé ou annulé n'est plus modifiable.
+\item Seul l'encadrant du stage gère ses étapes, ses réunions et ses observations.
+\item Seul l'étudiant concerné déclare un avancement ou dépose un livrable, et uniquement pendant le stage.
+\item Un étudiant, un enseignant ou une entreprise lié à un stage ne peut pas être supprimé.
+\end{enumerate}
+
+\section{Exigences non fonctionnelles}
+\begin{itemize}
+\item \textbf{Modularité} : les responsabilités sont séparées en couches, et les interfaces n'accèdent jamais directement à la base.
+\item \textbf{Cohérence} : chaque opération d'écriture s'exécute dans une transaction.
+\item \textbf{Portabilité} : la configuration de la base passe par des variables d'environnement.
+\item \textbf{Testabilité} : les tests s'exécutent sans installer de serveur de base de données.
+\end{itemize}
+\textbf{Limite actuelle} : le sujet ne demande pas d'authentification et l'application n'en contient pas. Les services reçoivent l'identifiant de l'enseignant ou de l'étudiant et vérifient son lien avec le stage, mais rien ne prouve encore l'identité de l'utilisateur.

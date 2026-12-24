@@ -1,0 +1,19 @@
+\begin{tikzpicture}[
+  pkg/.style={draw=principal,fill=clair,minimum width=3.1cm,minimum height=1.05cm,align=center,font=\small\ttfamily,
+    append after command={\pgfextra{\draw[draw=principal,fill=clair] (\tikzlastnode.north west) rectangle ++(1.1,0.22);}}},
+  pkgv/.style={pkg,dashed,fill=white}]
+\node[pkgv] (ctl) at (0,0) {controller};
+\node[pkgv] (dto) at (5.2,0) {dto};
+\node[pkg] (svc) at (0,-2.3) {service};
+\node[pkg] (exc) at (5.2,-2.3) {exception};
+\node[pkg] (cfg) at (-5.2,-2.3) {config};
+\node[pkg] (rep) at (0,-4.6) {repository};
+\node[pkg] (mod) at (5.2,-4.6) {model};
+\draw[dep] (ctl) -- (svc);
+\draw[dep] (ctl) -- (dto);
+\draw[dep] (cfg) -- (svc);
+\draw[dep] (svc) -- (rep);
+\draw[dep] (svc) -- (exc);
+\draw[dep] (svc) -- (mod);
+\draw[dep] (rep) -- (mod);
+\end{tikzpicture}

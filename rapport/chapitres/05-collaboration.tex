@@ -1,0 +1,27 @@
+\chapter{Collaboration et intégration}
+\section{Répartition du travail}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}Yp{3.8cm}@{}}
+\toprule
+\textbf{Étudiant} & \textbf{Responsabilité} & \textbf{Paquetages et dossiers}\\\midrule
+\etudiantUn & Pages Thymeleaf, contrôleurs MVC, formulaires, navigation & \texttt{controller}, \texttt{templates}\\\addlinespace
+\etudiantDeux & Contrôleurs REST, DTO, interface CSR & \texttt{controller}, \texttt{dto}, client CSR\\\addlinespace
+\etudiantTrois & Entités, repositories, services, tests de persistance, Docker & \texttt{model}, \texttt{repository}, \texttt{service}, \texttt{exception}, \texttt{config}\\
+\bottomrule
+\end{tabularx}
+\caption{Répartition du travail}
+\end{table}
+
+\section{Organisation GitHub}
+Le code est hébergé sur \url{\depot}. Le socle métier a été déposé en premier sur \texttt{main}, car les deux interfaces en dépendent. Les règles proposées pour la suite sont :
+\begin{itemize}
+\item \texttt{main} reste stable : elle compile et ses tests passent.
+\item Chaque partie est développée sur sa propre branche, par exemple \texttt{feature/ssr-thymeleaf} pour l'interface SSR.
+\item L'intégration dans \texttt{main} passe par une Pull Request relue par un autre membre.
+\end{itemize}
+\acompleter{toute l'équipe}{Ajouter les Pull Requests réellement ouvertes (captures d'écran), les relectures effectuées et le graphe des branches.}
+
+\section{Résolution des conflits}
+Les fichiers \texttt{pom.xml} et \texttt{application.properties} risquent d'être modifiés par plusieurs étudiants. Récupérer \texttt{main} avant chaque Pull Request permet de résoudre ces conflits sur la branche plutôt que sur \texttt{main}.
+\acompleter{toute l'équipe}{Décrire les conflits réellement rencontrés et leur résolution.}

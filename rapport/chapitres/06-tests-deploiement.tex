@@ -1,0 +1,52 @@
+\chapter{Tests et déploiement}
+\section{Stratégie de tests}
+Les tests couvrent deux niveaux, tous deux sur une base H2 en mémoire recréée à chaque exécution.
+\begin{itemize}
+\item \textbf{Tests de persistance} (\texttt{@DataJpaTest}) : ils ne chargent que la couche JPA et vérifient le mapping, les contraintes et les requêtes.
+\item \textbf{Tests d'intégration des services} (\texttt{@SpringBootTest}) : ils vérifient les règles de gestion avec de vrais repositories, plutôt qu'avec des simulations.
+\end{itemize}
+
+\section{Résultats}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}Ycc@{}}
+\toprule
+\textbf{Classe de test} & \textbf{Vérifie} & \textbf{Tests} & \textbf{Réussis}\\\midrule
+\texttt{StageRepositoryTest} & Chargement des relations, filtres, regroupement par statut, suppression en cascade, unicité, validation d'URL & 6 & 6\\\addlinespace
+\texttt{SuiviStageIntegrationTest} & Parcours complet d'un stage et refus des opérations interdites & 12 & 12\\\addlinespace
+\texttt{DonneesDemoTest} & Démarrage avec les données de démo et lecture hors transaction & 2 & 2\\\midrule
+\textbf{Total} & & \textbf{20} & \textbf{20}\\
+\bottomrule
+\end{tabularx}
+\caption{Résultats des tests de la partie métier et persistance}
+\end{table}
+H2 n'étant pas la base de production, l'application a aussi été lancée sur un serveur MySQL 8.0. Hibernate y a créé les neuf tables avec leurs clés étrangères, et un second démarrage n'a pas dupliqué les données de démo.
+
+\acompleter{étudiants 1 et 2}{Tests des contrôleurs MVC et REST, par exemple avec \texttt{@WebMvcTest} et \texttt{MockMvc}.}
+
+\section{Configuration Docker}
+Le \texttt{Dockerfile} comporte deux étapes. La première compile le projet avec Maven. La seconde ne contient que l'environnement d'exécution Java et le fichier JAR ; l'application y tourne avec un utilisateur sans privilèges.
+
+Le fichier \texttt{compose.yaml} déclare deux services :
+\begin{itemize}
+\item \texttt{db} : MySQL 8.4, avec un volume pour les données et un contrôle de santé ;
+\item \texttt{app} : l'application, qui attend que MySQL soit prêt avant de démarrer.
+\end{itemize}
+Le mot de passe se trouve dans un fichier \texttt{.env}, exclu du dépôt Git.
+
+\section{Procédure d'installation}
+Prérequis : Git et Docker.
+\begin{lstlisting}
+git clone https://github.com/saifayedi97/gestion-stages.git
+cd gestion-stages
+cp .env.example .env
+docker compose up --build
+\end{lstlisting}
+Avant la dernière commande, il faut choisir un mot de passe dans \texttt{.env}. L'application est prête quand \url{http://localhost:8080/actuator/health} répond \texttt{\{"status":"UP"\}}.
+
+Sans Docker, un poste équipé de Java 17 suffit :
+\begin{lstlisting}
+./mvnw spring-boot:run -Dspring-boot.run.profiles=h2,demo
+\end{lstlisting}
+\acompleter{étudiant 3}{Lancer \texttt{docker compose up -{}-build} et ajouter une capture des deux conteneurs démarrés.}
+\acompleter{étudiants 1 et 2}{Ajouter les adresses de l'interface SSR et de l'interface CSR, avec une capture de l'application lancée sous Docker.}

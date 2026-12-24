@@ -1,0 +1,13 @@
+\begin{tikzpicture}
+\node[classe] (enc) at (-4,0) {SuiviEncadrantService\nodepart{two}+ ajouterEtape()\\+ validerEtape()\\+ planifierReunion()\\+ modifierReunion()\\+ supprimerReunion()\\+ ajouterObservation()};
+\node[classe] (sue) at (4,0) {SuiviEtudiantService\nodepart{two}+ declarerAvancement()\\+ deposerLivrable()\\+ listerAvancements()\\+ listerLivrables()};
+\node[classe] (sta) at (0,-4) {StageService\nodepart{two}+ creer(), modifier(), supprimer()\\+ affecterEncadrant()\\+ demarrer(), terminer(), annuler()\\+ listerParEncadrant()\\+ listerParEtudiant()\\+ calculerStatistiques()};
+\node[classe] (etu) at (-5,-7.9) {EtudiantService\nodepart{two}+ lister(), trouver()\\+ creer(), modifier()\\+ supprimer()};
+\node[classe] (ens) at (0,-7.9) {EnseignantService\nodepart{two}+ lister(), trouver()\\+ creer(), modifier()\\+ supprimer()};
+\node[classe] (ent) at (5,-7.9) {EntrepriseService\nodepart{two}+ lister(), trouver()\\+ creer(), modifier()\\+ supprimer()};
+\draw[dep] (enc.south) -- ++(0,-.45) -| ([xshift=-8mm]sta.north);
+\draw[dep] (sue.south) |- ($(enc.south)+(0,-.45)$) -| ([xshift=8mm]sta.north);
+\draw[dep] ([xshift=-14mm]sta.south) -- ++(0,-.6) -| (etu.north);
+\draw[dep] (sta.south) -- (ens.north);
+\draw[dep] ([xshift=14mm]sta.south) -- ++(0,-.6) -| (ent.north);
+\end{tikzpicture}

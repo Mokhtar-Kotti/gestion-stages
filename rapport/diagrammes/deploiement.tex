@@ -1,0 +1,16 @@
+\begin{tikzpicture}[art/.style={draw=principal,fill=white,align=center,font=\scriptsize,inner sep=5pt},
+  noeud/.style={draw=principal,fill=clair,inner sep=9pt}]
+\node[art] (nav) at (0,0) {Navigateur web\\pages HTML et\\client CSR};
+\node[art] (app) at (5.4,0) {gestion-stages.jar\\Java 17, port 8080};
+\node[art] (my) at (10.6,0) {MySQL 8.4\\port 3306};
+\node[art] (vol) at (10.6,-2.2) {volume\\donnees-mysql};
+\begin{scope}[on background layer]
+\node[noeud,fill=white,dashed,fit={($(app.north west)+(-.5,1.25)$) ($(vol.south east)+(.7,-.3)$)},label={[font=\scriptsize]below:Machine hôte avec Docker Compose}] {};
+\node[noeud,fit=(nav),label={[font=\scriptsize]above:Poste client}] (ncl) {};
+\node[noeud,fit=(app),label={[font=\scriptsize]above:conteneur app}] (napp) {};
+\node[noeud,fit=(my),label={[font=\scriptsize]above:conteneur db}] (ndb) {};
+\end{scope}
+\draw[fleche] (ncl) -- node[above,font=\scriptsize]{HTTP} (napp);
+\draw[fleche] (napp) -- node[above,font=\scriptsize]{JDBC} (ndb);
+\draw[fleche] (ndb) -- (vol);
+\end{tikzpicture}

@@ -1,0 +1,77 @@
+\chapter{Réalisation technique}
+\section{Technologies utilisées}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}Y@{}}
+\toprule
+\textbf{Technologie} & \textbf{Rôle}\\\midrule
+Java 17, Spring Boot 3.5.4 & Socle de l'application\\
+Spring Data JPA, Hibernate & Persistance et correspondance objet-relationnel\\
+Jakarta Validation & Contraintes déclarées sur les entités\\
+Spring Boot Actuator & Point de contrôle \texttt{/actuator/health}\\
+MySQL 8.4 & Base de données de l'application\\
+H2 & Base en mémoire pour les tests et le lancement rapide\\
+JUnit 5, AssertJ & Tests automatisés\\
+Maven, Docker, Docker Compose & Construction et déploiement\\
+\bottomrule
+\end{tabularx}
+\caption{Technologies}
+\end{table}
+\acompleter{étudiants 1 et 2}{Ajouter Thymeleaf (étudiant 1) et la technologie CSR retenue (étudiant 2).}
+
+\section{Persistance}
+\subsection{Tables et relations}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{5cm}Y@{}}
+\toprule
+\textbf{Table} & \textbf{Clés étrangères} & \textbf{Unicité}\\\midrule
+\texttt{etudiants} & -- & \texttt{email}, \texttt{matricule}\\
+\texttt{enseignants} & -- & \texttt{email}\\
+\texttt{entreprises} & -- & \texttt{raison\_sociale}\\
+\texttt{stages} & \texttt{etudiant\_id}, \texttt{entreprise\_id}, \texttt{encadrant\_id} (facultative) & --\\
+\texttt{etapes}, \texttt{reunions}, \texttt{observations}, \texttt{avancements}, \texttt{livrables} & \texttt{stage\_id} & --\\
+\bottomrule
+\end{tabularx}
+\caption{Schéma relationnel}
+\end{table}
+
+\subsection{Chargement des relations}
+Les relations \texttt{@ManyToOne} sont déclarées \texttt{LAZY} pour ne pas charger de données inutiles. Afficher une liste de stages demande pourtant le nom de l'étudiant et de l'entreprise. Sans précaution, Hibernate exécuterait des requêtes supplémentaires pour chaque ligne (problème \og N+1 \fg). \texttt{StageRepository} utilise donc un graphe d'entités, qui charge ces relations par jointure :
+\begin{lstlisting}[language=Java]
+@EntityGraph(attributePaths = {"etudiant", "entreprise", "encadrant"})
+List<Stage> findAllByOrderByDateDebutDesc();
+\end{lstlisting}
+L'option \texttt{spring.jpa.open-in-view} est désactivée : les données sont lues dans les services, jamais pendant le rendu d'une page.
+
+\subsection{Transactions}
+Les services sont annotés \texttt{@Transactional(readOnly = true)} et leurs méthodes d'écriture \texttt{@Transactional}. Quand une règle est enfreinte, l'exception annule toute l'opération.
+
+\section{Validation}
+La validation se fait à trois niveaux :
+\begin{enumerate}
+\item \textbf{Format} : annotations sur les entités (\texttt{@NotBlank}, \texttt{@Email}, \texttt{@URL}, \texttt{@Min}, \texttt{@Max}).
+\item \textbf{Règles de gestion} : contrôles dans les services, par exemple l'interdiction de deux stages actifs.
+\item \textbf{Base de données} : contraintes d'unicité et clés étrangères, qui restent le dernier rempart en cas d'accès simultanés.
+\end{enumerate}
+
+\section{Gestion des erreurs}
+Les services lèvent deux exceptions, sans aucune dépendance au protocole HTTP. La couche présentation les traduit.
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.2cm}Yp{2.6cm}@{}}
+\toprule
+\textbf{Exception} & \textbf{Cause} & \textbf{Code HTTP}\\\midrule
+\texttt{RessourceIntrouvableException} & Identifiant inconnu & 404 (proposé)\\
+\texttt{RegleMetierException} & Règle de gestion enfreinte & 409 (proposé)\\
+\bottomrule
+\end{tabularx}
+\caption{Exceptions métier}
+\end{table}
+\acompleter{étudiants 1 et 2}{Décrire le \texttt{@RestControllerAdvice} qui renvoie les erreurs en JSON (étudiant 2) et l'affichage des erreurs dans les formulaires Thymeleaf (étudiant 1).}
+
+\section{Interface SSR}
+\acompleter{étudiant 1}{Pages Thymeleaf, formulaires, navigation et captures d'écran.}
+
+\section{Endpoints REST et interface CSR}
+\acompleter{étudiant 2}{Tableau des endpoints (méthode, URL, corps, réponse, codes HTTP), DTO, interface CSR et captures d'écran.}

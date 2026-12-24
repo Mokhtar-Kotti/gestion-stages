@@ -1,0 +1,89 @@
+# Gestion des stages et du suivi des étudiants
+
+Mini-projet Spring Boot, IIT 2026-2027. L'application gère les étudiants en stage, les entreprises d'accueil, les enseignants encadrants et le suivi des stages.
+
+## État du projet
+
+| Partie | Responsable | État |
+|---|---|---|
+| SSR : contrôleurs MVC et pages Thymeleaf | Étudiant 1 | À faire |
+| CSR : contrôleurs REST, DTO et client web | Étudiant 2 | À faire |
+| Métier, persistance, tests et Docker | Saif Eddine Ayedi (étudiant 3) | Fait |
+
+Tant que les deux premières parties manquent, l'application démarre mais n'affiche aucune page.
+
+## Lancer l'application
+
+**Avec Docker** (application et MySQL) :
+
+```bash
+cp .env.example .env      # puis choisir un mot de passe dans .env
+docker compose up --build
+```
+
+**Sans Docker ni MySQL** (Java 17, base H2 en mémoire et données de démo) :
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=h2,demo
+```
+
+**Avec un MySQL local** (XAMPP par exemple, utilisateur `root` sans mot de passe) :
+
+```bash
+./mvnw spring-boot:run
+```
+
+Sous Windows, remplacer `./mvnw` par `mvnw.cmd`. Dans PowerShell, mettre l'option `-D...` entre guillemets.
+
+Vérification : <http://localhost:8080/actuator/health> doit répondre `{"status":"UP"}`.
+
+## Tests
+
+```bash
+./mvnw test
+```
+
+Les tests utilisent H2 : aucun serveur n'est nécessaire.
+
+## Organisation du code
+
+```
+src/main/java/tn/iit/stages
+├── model        entités JPA et énumérations
+├── repository   accès aux données (Spring Data JPA)
+├── service      règles de gestion et transactions
+├── exception    erreurs métier
+├── config       données de démo
+├── controller   à créer (étudiants 1 et 2)
+└── dto          à créer (étudiant 2)
+rapport/         rapport LaTeX, à importer dans Overleaf
+```
+
+## Pour les étudiants 1 et 2
+
+- Appeler les **services**, jamais les repositories.
+- Ajouter dans `pom.xml` les dépendances de sa partie, par exemple `spring-boot-starter-thymeleaf`.
+- Valider la saisie avec `@Valid` : les contraintes sont déjà sur les entités.
+- Traduire `RessourceIntrouvableException` en 404 et `RegleMetierException` en 409, ou en message dans le formulaire.
+- Ne pas renvoyer les entités en JSON : passer par des DTO.
+- Lire les étapes, réunions, observations, avancements et livrables avec les méthodes `lister...` des services de suivi, pas avec `stage.getEtapes()`.
+
+| Besoin | Service |
+|---|---|
+| Gérer étudiants, enseignants, entreprises | `EtudiantService`, `EnseignantService`, `EntrepriseService` |
+| Créer un stage, affecter un encadrant, statistiques | `StageService` |
+| Étapes, réunions, observations | `SuiviEncadrantService` |
+| Avancement, livrables | `SuiviEtudiantService` |
+
+### Méthode de travail
+
+```bash
+git switch -c feature/ssr-thymeleaf     # ou feature/api-rest-csr
+git push -u origin feature/ssr-thymeleaf
+```
+
+Ouvrir ensuite une Pull Request vers `main` et la faire relire par un autre membre.
+
+## Limite connue
+
+L'application n'a pas encore d'authentification. Les services vérifient qu'un enseignant ou un étudiant est rattaché au stage, mais pas l'identité de la personne connectée.

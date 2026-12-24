@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\node[classe] (jpa) at (0,0) {<<interface>> JpaRepository<T, Long>\nodepart{two}+ findById(), findAll()\\+ save(), delete(), count()};
+\node[classe] (sta) at (-4.3,-3.8) {<<interface>> StageRepository\nodepart{two}+ findByEncadrantId...()\\+ findByEtudiantId...()\\+ existsByEtudiantIdAndStatutIn()\\+ countByEncadrantIsNull()\\+ compterParStatut()};
+\node[classe] (acteurs) at (3.9,-2.9) {<<interface>> EtudiantRepository,\\EnseignantRepository, EntrepriseRepository\nodepart{two}+ existsByEmail() / existsByRaisonSociale()\\+ findAllByOrderBy...()};
+\node[classe] (suivi) at (3.9,-5.4) {<<interface>> EtapeRepository, ReunionRepository,\\ObservationRepository, AvancementRepository,\\LivrableRepository\nodepart{two}+ findByStageIdOrderBy...()};
+\draw[herite] (sta.north) |- (jpa.west);
+\draw[herite] (acteurs.north) |- (jpa.east);
+\draw[herite] (suivi.west) -| (0,-1.2) -- (jpa.south);
+\end{tikzpicture}

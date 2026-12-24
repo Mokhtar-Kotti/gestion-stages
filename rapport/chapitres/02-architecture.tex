@@ -1,0 +1,36 @@
+\chapter{Architecture logicielle}
+\section{Style architectural}
+Nous avons retenu une architecture \textbf{monolithique en couches}. L'application forme un seul déployable Spring Boot, découpé en présentation, métier et persistance. Chaque couche ne dépend que de la couche située en dessous.
+
+\section{Découpage logique}
+\begin{figure}[H]
+\centering\input{diagrammes/couches}
+\caption{Couches de l'application}\label{fig:couches}
+\end{figure}
+La figure~\ref{fig:couches} montre les deux voies d'accès, SSR et CSR, qui convergent vers les mêmes services. Une règle de gestion est donc écrite une seule fois. Les cadres en pointillés correspondent aux parties des étudiants 1 et 2.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.6cm}Y@{}}
+\toprule
+\textbf{Couche} & \textbf{Paquetage} & \textbf{Responsabilité}\\\midrule
+Présentation & \texttt{controller}, \texttt{dto} & Recevoir les requêtes, valider la saisie, produire du HTML ou du JSON.\\
+Métier & \texttt{service} & Appliquer les règles de gestion et délimiter les transactions.\\
+Persistance & \texttt{repository} & Lire et écrire en base avec Spring Data JPA.\\
+Domaine & \texttt{model} & Décrire les entités, leurs relations et leurs contraintes.\\
+\bottomrule
+\end{tabularx}
+\caption{Responsabilité de chaque couche}
+\end{table}
+
+\section{Découpage physique}
+L'application s'exécute dans deux conteneurs : l'un pour Spring Boot, l'autre pour MySQL. Le navigateur ne communique qu'avec le premier. Le diagramme de déploiement (figure~\ref{fig:deploiement}) détaille cette répartition.
+
+\section{Justification des choix}
+\begin{itemize}
+\item \textbf{Monolithe plutôt que microservices.} Le domaine est petit et fortement lié : presque toutes les opérations concernent un stage. Le découper imposerait des appels réseau et des transactions réparties sans bénéfice à cette échelle.
+\item \textbf{Couches plutôt qu'accès direct aux repositories.} Les contrôleurs MVC et REST partagent les services, ce qui évite de dupliquer les règles.
+\item \textbf{MySQL.} Les données sont relationnelles, et c'est le SGBD utilisé pendant les ateliers.
+\item \textbf{H2 pour les tests.} Une base en mémoire rend les tests rapides et indépendants du poste. Elle ne reproduit pas tous les comportements de MySQL.
+\end{itemize}
+\acompleter{étudiant 2}{Justifier la technologie choisie pour l'interface CSR et indiquer où elle est hébergée (servie par Spring Boot ou par un conteneur séparé). Mettre à jour les figures~\ref{fig:couches} et~\ref{fig:deploiement} si nécessaire.}
