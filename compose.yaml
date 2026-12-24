@@ -1,0 +1,32 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: gestion_stages
+      MYSQL_USER: stages
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Copiez .env.example en .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - donnees-mysql:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 force TCP : le serveur temporaire d'initialisation n'est pas considéré comme prêt
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ustages -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/gestion_stages
+      DB_USER: stages
+      DB_PASSWORD: ${DB_PASSWORD}
+      SPRING_PROFILES_ACTIVE: demo
+    ports:
+      - "8080:8080"
+
+volumes:
+  donnees-mysql:
