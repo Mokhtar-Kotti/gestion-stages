@@ -1,0 +1,39 @@
+name: Vérification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - run: ./mvnw -B verify
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Démarrer l'application et MySQL
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach
+      - name: Attendre que l'application réponde
+        run: curl --fail --silent --show-error --retry 30 --retry-delay 3 --retry-all-errors http://localhost:8080/actuator/health
+      - name: Vérifier les données dans MySQL
+        run: |
+          docker compose ps
+          docker compose exec -T db sh -c 'mysql -ustages -p"$MYSQL_PASSWORD" gestion_stages -e "select id, sujet, statut from stages"'
+      - name: Afficher les journaux en cas d'échec
+        if: failure()
+        run: docker compose logs
