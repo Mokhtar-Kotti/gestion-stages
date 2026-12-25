@@ -34,6 +34,27 @@ Le fichier \texttt{compose.yaml} déclare deux services :
 \end{itemize}
 Le mot de passe se trouve dans un fichier \texttt{.env}, exclu du dépôt Git.
 
+\section{Vérification automatique}
+À chaque push sur \texttt{main} et à chaque Pull Request, GitHub Actions exécute deux contrôles, décrits dans \texttt{.github/workflows/verification.yml} :
+\begin{itemize}
+\item \texttt{tests} : compilation et exécution de tous les tests avec Maven ;
+\item \texttt{docker} : construction de l'image, démarrage des deux conteneurs, appel de \texttt{/actuator/health} et lecture des données dans MySQL.
+\end{itemize}
+Un membre de l'équipe voit donc avant la fusion si sa branche casse le projet. Extrait de l'exécution du 25 décembre 2026 (colonnes réduites) :
+\begin{lstlisting}
+Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+
+{"status":"UP"}
+NAME                   IMAGE                STATUS
+gestion-stages-app-1   gestion-stages-app   Up 9 seconds
+gestion-stages-db-1    mysql:8.4            Up 20 seconds (healthy)
+
+id  sujet                                    statut
+1   Application de suivi des interventions   EN_COURS
+2   Tableau de bord décisionnel              PLANIFIE
+\end{lstlisting}
+
 \section{Procédure d'installation}
 Prérequis : Git et Docker.
 \begin{lstlisting}
@@ -48,5 +69,4 @@ Sans Docker, un poste équipé de Java 17 suffit :
 \begin{lstlisting}
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=h2,demo
 \end{lstlisting}
-\acompleter{étudiant 3}{Lancer \texttt{docker compose up -{}-build} et ajouter une capture des deux conteneurs démarrés.}
 \acompleter{étudiants 1 et 2}{Ajouter les adresses de l'interface SSR et de l'interface CSR, avec une capture de l'application lancée sous Docker.}

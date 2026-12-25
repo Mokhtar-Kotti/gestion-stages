@@ -43,7 +43,7 @@ Vérification : <http://localhost:8080/actuator/health> doit répondre `{"status
 ./mvnw test
 ```
 
-Les tests utilisent H2 : aucun serveur n'est nécessaire.
+Les tests utilisent H2 : aucun serveur n'est nécessaire. GitHub Actions lance aussi les tests et Docker à chaque push sur `main` et à chaque Pull Request.
 
 ## Organisation du code
 
